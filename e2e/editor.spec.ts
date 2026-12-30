@@ -10,6 +10,12 @@ test('starts with fake data and survives a reload after editing', async ({ page 
   await expect(editor(page, 'Name')).toHaveText('Robin Test')
 })
 
+test('credits the maker and links to the source', async ({ page }) => {
+  const footer = page.getByRole('contentinfo').filter({ hasText: 'Made with' })
+  await expect(footer.getByRole('link', { name: 'Rob Bos' })).toHaveAttribute('href', 'https://github.com/rajbos')
+  await expect(footer.getByRole('link', { name: 'Source on GitHub' })).toHaveAttribute('href', 'https://github.com/rajbos/Resume-Creator')
+})
+
 test('formats text in place, keeps the caret, and undoes', async ({ page }) => {
   const text = editor(page, 'Profile text')
   await text.click()
