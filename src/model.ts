@@ -65,15 +65,17 @@ export type SectionType = Section['type']
 export type Column = Section['column']
 export type SectionOf<T extends SectionType> = Extract<Section, { type: T }>
 
-export const sectionLabels: Record<SectionType, string> = {
-  text: 'Text',
-  entries: 'Experience / education',
-  contact: 'Personal details',
-  list: 'Bullet list',
-  skills: 'Skills with level',
-}
+export const sectionTypes = ['text', 'entries', 'contact', 'list', 'skills'] as const satisfies SectionType[]
 
-export class ImportError extends Error {}
+export class ImportError extends Error {
+  constructor(
+    readonly code: 'json' | 'format' | 'size',
+    /** The first invalid field, if any. */
+    readonly where = '',
+  ) {
+    super(where ? `${code}: ${where}` : code)
+  }
+}
 
 /** Parses untrusted JSON (an imported file or stored data) into a valid document. */
 export function parseDocument(json: string): ResumeDocument {
@@ -81,13 +83,11 @@ export function parseDocument(json: string): ResumeDocument {
   try {
     raw = JSON.parse(json)
   } catch {
-    throw new ImportError('This file is not valid JSON.')
+    throw new ImportError('json')
   }
   const result = documentSchema.safeParse(raw)
   if (!result.success) {
-    const issue = result.error.issues[0]
-    const where = issue.path.length ? ` (at ${issue.path.join('.')})` : ''
-    throw new ImportError(`This is not a Resume Creator file${where}.`)
+    throw new ImportError('format', result.error.issues[0].path.join('.'))
   }
   // Ids are React keys and drag targets, so they must be unique.
   const seen = new Set<string>()

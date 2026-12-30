@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contactHref, newSection, normalizeUrl, parseDocument, sectionLabels, type SectionType } from '../src/model'
+import { contactHref, newSection, normalizeUrl, parseDocument, sectionTypes } from '../src/model'
 import { sampleDocument } from '../src/sample'
 
 const change = (patch: (doc: any) => void) => {
@@ -9,17 +9,18 @@ const change = (patch: (doc: any) => void) => {
 }
 
 describe('parseDocument', () => {
-  it('round-trips the sample', () => {
-    expect(parseDocument(JSON.stringify(sampleDocument()))).toEqual(sampleDocument())
+  it.each(['en', 'nl'] as const)('round-trips the %s sample', (language) => {
+    const sample = sampleDocument(language)
+    expect(parseDocument(JSON.stringify(sample))).toEqual(sample)
   })
   it('accepts every kind of new block', () => {
-    const types = Object.keys(sectionLabels) as SectionType[]
+    const types = [...sectionTypes]
     const json = change((d) => { d.sections = types.map((t) => newSection(t, 'main')) })
     expect(parseDocument(json).sections.map((s) => s.type)).toEqual(types)
   })
   it.each([
-    ['broken JSON', '{', /not valid JSON/],
-    ['another app', '{"name":"x"}', /not a Resume Creator file/],
+    ['broken JSON', '{', /^json$/],
+    ['another app', '{"name":"x"}', /^format/],
     ['a newer version', change((d) => { d.version = 2 }), /version/],
     ['a remote photo', change((d) => { d.header.photo = 'https://example.com/x.png' }), /photo/],
     ['an SVG photo', change((d) => { d.header.photo = 'data:image/svg+xml;base64,AAAA' }), /photo/],

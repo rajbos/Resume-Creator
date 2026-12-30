@@ -5,6 +5,7 @@ Build a resume in your browser: click any text on the page and type. It runs as 
 - **Blocks**: text, experience/education, personal details, bullet lists and skills. Drag them, move them between columns, add or delete them.
 - **Formatting**: bold, italic, underline, strikethrough, links and lists.
 - **Design**: accent colour, font, text size, spacing, sidebar side and photo.
+- **Language**: English or Dutch, based on your browser, with a switch in the top bar. Your own text is never translated.
 - **Saving**: every change is stored in local storage. Export to JSON for a backup or to move to another browser, and import it again.
 - **PDF**: "Save as PDF" opens the print window; choose *Save as PDF* there. The PDF has real, selectable text and clickable links.
 

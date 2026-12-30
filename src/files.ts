@@ -1,15 +1,15 @@
 import type { ResumeDocument } from './model'
 
-export function fileBaseName(doc: ResumeDocument): string {
+export function fileBaseName(doc: ResumeDocument, prefix: string): string {
   const slug = doc.header.name.normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '')
-  return slug ? `Resume-${slug}` : 'Resume'
+  return slug ? `${prefix}-${slug}` : prefix
 }
 
-export function downloadJson(doc: ResumeDocument) {
+export function downloadJson(doc: ResumeDocument, name: string) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }))
   const link = document.createElement('a')
   link.href = url
-  link.download = `${fileBaseName(doc)}.json`
+  link.download = `${name}.json`
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
