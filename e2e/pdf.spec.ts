@@ -11,7 +11,7 @@ test('prints one A4 page with real text, links and no editing aids', async ({ pa
   expect(pages[0].height).toBeCloseTo(842, -1)
   expect(pages[0].text).toContain('Alex Voorbeeld')
   expect(pages[0].text).toContain('messy data into clear answers')
-  expect(pages[0].text).not.toMatch(/Add block|Block title|optional|Write something|Export|Example data/)
+  expect(pages[0].text).not.toMatch(/Add block|Block title|optional|Write something|Export|Example data|Made with/)
   expect(pages[0].links).toEqual(expect.arrayContaining(['mailto:alex@example.com', 'https://example.com/alex']))
   // The app is back to normal afterwards.
   await expect(page.locator('html')).not.toHaveClass(/printing/)

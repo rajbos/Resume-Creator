@@ -164,6 +164,12 @@ export function App() {
       <main ref={workspace} className="workspace">
         <Sheet doc={doc} onError={setMessage} />
       </main>
+      <footer className="footer">
+        Made with <span role="img" aria-label="love">❤️</span> by{' '}
+        <a href="https://github.com/rajbos" target="_blank" rel="noopener noreferrer">Rob Bos</a>
+        {' · '}
+        <a href="https://github.com/rajbos/Resume-Creator" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+      </footer>
     </AppContext.Provider>
   )
 }

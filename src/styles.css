@@ -35,6 +35,9 @@ button:disabled { cursor: default; opacity: .4; }
 .message button { border: 0; background: none; }
 .workspace { padding: 28px 12px 60px; overflow-x: clip; }
 
+.footer { padding: 0 16px 28px; text-align: center; font-size: 13px; color: #46536a; }
+.footer a { color: #1d4ed8; }
+
 /* ---- The sheet: identical on screen and on paper ---- */
 .sheet {
   --gap: calc(var(--space) * 1em);
@@ -134,7 +137,7 @@ button:disabled { cursor: default; opacity: .4; }
 }
 
 /* ---- Paper. `.printing` is set just before printing so the final layout can be measured. ---- */
-.printing .chrome, .printing .controls, .printing .add-block, .printing .page-edge, .printing .photo-remove,
+.printing .chrome, .printing .footer, .printing .controls, .printing .add-block, .printing .page-edge, .printing .photo-remove,
 .printing .photo-hint, .printing .screen-only, .printing .is-empty, .printing .contact-icon select { display: none !important; }
 .printing .print-only { display: inline; }
 .printing .workspace { padding: 0; }
