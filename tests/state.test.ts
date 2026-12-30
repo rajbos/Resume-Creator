@@ -30,27 +30,27 @@ describe('history', () => {
 describe('storage', () => {
   beforeEach(() => localStorage.clear())
   it('starts with the sample and reloads what was saved', () => {
-    expect(loadDocument(localStorage).doc).toEqual(sampleDocument())
+    expect(loadDocument(localStorage, 'en').doc).toEqual(sampleDocument())
     const doc = sampleDocument()
     doc.header.name = 'Someone Else'
     expect(saveDocument(localStorage, doc)).toBe(true)
-    expect(loadDocument(localStorage)).toEqual({ doc })
+    expect(loadDocument(localStorage, 'en')).toEqual({ doc })
   })
   it('keeps a copy of unreadable data', () => {
     localStorage.setItem(STORAGE_KEY, '{oops')
-    expect(loadDocument(localStorage).problem).toBeTruthy()
+    expect(loadDocument(localStorage, 'en').problem).toBeTruthy()
     expect(localStorage.getItem(BACKUP_KEY)).toBe('{oops')
   })
   it('reports a full or blocked storage', () => {
     const blocked = { getItem() { throw new Error() }, setItem() { throw new Error() } } as unknown as Storage
     expect(saveDocument(blocked, sampleDocument())).toBe(false)
-    expect(loadDocument(blocked).problem).toBeTruthy()
+    expect(loadDocument(blocked, 'en').problem).toBeTruthy()
   })
 })
 
 it('makes safe file names', () => {
   const doc = sampleDocument()
-  expect(fileBaseName(doc)).toBe('Resume-Alex-Voorbeeld')
+  expect(fileBaseName(doc, 'Resume')).toBe('Resume-Alex-Voorbeeld')
   doc.header.name = ' ../ '
-  expect(fileBaseName(doc)).toBe('Resume')
+  expect(fileBaseName(doc, 'Resume')).toBe('Resume')
 })

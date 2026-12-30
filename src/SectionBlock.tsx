@@ -41,13 +41,14 @@ function SortableItem({ id, name, onRemove, extra, children }: {
   extra?: ReactNode
   children: ReactNode
 }) {
+  const { t } = useApp()
   const { ref, style, handle, isDragging } = useSortableBlock(id)
   return (
     <div ref={ref} style={style} className={`unit item ${isDragging ? 'dragging' : ''}`} data-unit>
       <div className="controls item-controls">
-        {handle(`Move ${name}`)}
+        {handle(t.move(name))}
         {extra}
-        <IconButton label={`Delete ${name}`} onClick={onRemove}><Trash2 size={14} /></IconButton>
+        <IconButton label={t.remove(name)} onClick={onRemove}><Trash2 size={14} /></IconButton>
       </div>
       {children}
     </div>
@@ -69,9 +70,9 @@ interface SectionProps {
 }
 
 export function SectionBlock({ section, isFirst, isLast, onMove, onSwitchColumn }: SectionProps) {
-  const { update } = useApp()
+  const { update, t } = useApp()
   const { ref, style, handle, isDragging } = useSortableBlock(section.id)
-  const name = section.title || 'block'
+  const name = section.title || t.block
 
   const edit = (recipe: (draft: Section) => void, key?: string) =>
     update((doc) => {
@@ -93,15 +94,15 @@ export function SectionBlock({ section, isFirst, isLast, onMove, onSwitchColumn 
   return (
     <section ref={ref} style={style} className={`block block-${section.type} ${isDragging ? 'dragging' : ''}`} aria-label={name}>
       <div className="controls block-controls">
-        {handle(`Drag ${name}`)}
-        <IconButton label={`Move ${name} up`} onClick={() => onMove(-1)} disabled={isFirst}><ArrowUp size={14} /></IconButton>
-        <IconButton label={`Move ${name} down`} onClick={() => onMove(1)} disabled={isLast}><ArrowDown size={14} /></IconButton>
-        <IconButton label={`Move ${name} to the other column`} onClick={onSwitchColumn}><ArrowLeftRight size={14} /></IconButton>
+        {handle(t.drag(name))}
+        <IconButton label={t.moveUp(name)} onClick={() => onMove(-1)} disabled={isFirst}><ArrowUp size={14} /></IconButton>
+        <IconButton label={t.moveDown(name)} onClick={() => onMove(1)} disabled={isLast}><ArrowDown size={14} /></IconButton>
+        <IconButton label={t.moveColumn(name)} onClick={onSwitchColumn}><ArrowLeftRight size={14} /></IconButton>
         {section.type !== 'text' && (
-          <IconButton label={`Add item to ${name}`} onClick={() => addItem()}><Plus size={14} /></IconButton>
+          <IconButton label={t.addItem(name)} onClick={() => addItem()}><Plus size={14} /></IconButton>
         )}
         <IconButton
-          label={`Delete ${name}`}
+          label={t.remove(name)}
           onClick={() => update((doc) => { doc.sections = doc.sections.filter((s) => s.id !== section.id) })}
         >
           <Trash2 size={14} />
@@ -110,8 +111,8 @@ export function SectionBlock({ section, isFirst, isLast, onMove, onSwitchColumn 
       <h2 className="unit" data-unit data-keep>
         <PlainText
           value={section.title}
-          label="Block title"
-          placeholder="Block title"
+          label={t.blockTitle}
+          placeholder={t.blockTitle}
           onChange={(title) => edit((d) => { d.title = title }, 'title')}
         />
       </h2>
@@ -119,8 +120,8 @@ export function SectionBlock({ section, isFirst, isLast, onMove, onSwitchColumn 
         <div className="unit" data-unit>
           <RichText
             value={section.html}
-            label={`${name} text`}
-            placeholder="Write something…"
+            label={t.blockText(name)}
+            placeholder={t.textPlaceholder}
             onChange={(html) => edit((d) => { (d as SectionOf<'text'>).html = html }, 'html')}
           />
         </div>
@@ -136,6 +137,7 @@ function Items({ section, edit, addItem }: {
   edit: (recipe: (draft: Section) => void, key?: string) => void
   addItem: (after?: string) => void
 }) {
+  const { t } = useApp()
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -172,11 +174,11 @@ function Items({ section, edit, addItem }: {
           <SortableItem
             key={item.id}
             id={item.id}
-            name="item"
+            name={t.item}
             onRemove={() => remove(item.id)}
             extra={'period' in item && !item.html && (
               <IconButton
-                label="Add description"
+                label={t.addDescription}
                 onClick={() => {
                   setDescribing(item.id)
                   focusItem(item.id, '.entry-text ')
@@ -203,16 +205,17 @@ function ItemFields({ section, item, patch, onEnter, describing }: {
   onEnter: () => void
   describing: boolean
 }) {
+  const { t } = useApp()
   switch (section.type) {
     case 'entries': {
       const entry = item as SectionOf<'entries'>['items'][number]
       return (
         <>
-          <RichText line className="entry-title" value={entry.title} label="Title" placeholder="Title" onChange={(v) => patch('title', v)} />
-          <PlainText className="entry-period" value={entry.period} label="Period" placeholder="From – to" onChange={(v) => patch('period', v)} />
-          <RichText line className="entry-subtitle" value={entry.subtitle} label="Subtitle" placeholder="Organisation, place" onChange={(v) => patch('subtitle', v)} />
+          <RichText line className="entry-title" value={entry.title} label={t.title} placeholder={t.title} onChange={(v) => patch('title', v)} />
+          <PlainText className="entry-period" value={entry.period} label={t.period} placeholder={t.periodPlaceholder} onChange={(v) => patch('period', v)} />
+          <RichText line className="entry-subtitle" value={entry.subtitle} label={t.subtitle} placeholder={t.subtitlePlaceholder} onChange={(v) => patch('subtitle', v)} />
           {(entry.html || describing) && (
-            <RichText className="entry-text" value={entry.html} label="Description" placeholder="Description" onChange={(v) => patch('html', v)} />
+            <RichText className="entry-text" value={entry.html} label={t.description} placeholder={t.description} onChange={(v) => patch('html', v)} />
           )}
         </>
       )
@@ -224,31 +227,31 @@ function ItemFields({ section, item, patch, onEnter, describing }: {
         <>
           <span className="contact-icon">
             <ContactGlyph icon={contact.icon} />
-            <select aria-label="Icon" title="Change icon" value={contact.icon} onChange={(e) => patch('icon', e.target.value)}>
-              {contactIcons.map((icon) => <option key={icon}>{icon}</option>)}
+            <select aria-label={t.icon} title={t.changeIcon} value={contact.icon} onChange={(e) => patch('icon', e.target.value)}>
+              {contactIcons.map((icon) => <option key={icon} value={icon}>{t.icons[icon]}</option>)}
             </select>
           </span>
-          <PlainText className={href ? 'screen-only' : ''} value={contact.text} label="Detail" placeholder="Detail" onChange={(v) => patch('text', v)} onEnter={onEnter} />
+          <PlainText className={href ? 'screen-only' : ''} value={contact.text} label={t.detail} placeholder={t.detail} onChange={(v) => patch('text', v)} onEnter={onEnter} />
           {href && <a className="print-only" href={href}>{contact.text}</a>}
         </>
       )
     }
     case 'list': {
       const entry = item as SectionOf<'list'>['items'][number]
-      return <RichText line value={entry.html} label="List item" placeholder="List item" onChange={(v) => patch('html', v)} onEnter={onEnter} />
+      return <RichText line value={entry.html} label={t.listItem} placeholder={t.listItem} onChange={(v) => patch('html', v)} onEnter={onEnter} />
     }
     case 'skills': {
       const skill = item as SectionOf<'skills'>['items'][number]
       return (
         <>
-          <RichText line value={skill.html} label="Skill" placeholder="Skill" onChange={(v) => patch('html', v)} onEnter={onEnter} />
-          <span className="level" role="group" aria-label={`Level ${skill.level} of 5`}>
+          <RichText line value={skill.html} label={t.skill} placeholder={t.skill} onChange={(v) => patch('html', v)} onEnter={onEnter} />
+          <span className="level" role="group" aria-label={t.level(skill.level)}>
             {[1, 2, 3, 4, 5].map((n) => (
               <button
                 key={n}
                 type="button"
                 className={n <= skill.level ? 'on' : ''}
-                aria-label={`Set level ${n}`}
+                aria-label={t.setLevel(n)}
                 aria-pressed={n === skill.level}
                 onClick={() => patch('level', n === skill.level ? n - 1 : n)}
               />

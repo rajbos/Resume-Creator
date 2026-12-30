@@ -1,17 +1,20 @@
+import type { Language } from './i18n'
 import { parseDocument, type ResumeDocument } from './model'
 import { sampleDocument } from './sample'
 
 export const STORAGE_KEY = 'resume-creator:document'
 export const BACKUP_KEY = 'resume-creator:unreadable-backup'
 
-export function loadDocument(storage: Storage): { doc: ResumeDocument; problem?: string } {
+export type StorageProblem = 'blocked' | 'unreadable'
+
+export function loadDocument(storage: Storage, language: Language): { doc: ResumeDocument; problem?: StorageProblem } {
   let stored: string | null
   try {
     stored = storage.getItem(STORAGE_KEY)
   } catch {
-    return { doc: sampleDocument(), problem: 'This browser blocks local storage. Export to JSON to keep your work.' }
+    return { doc: sampleDocument(language), problem: 'blocked' }
   }
-  if (stored === null) return { doc: sampleDocument() }
+  if (stored === null) return { doc: sampleDocument(language) }
   try {
     return { doc: parseDocument(stored) }
   } catch {
@@ -20,7 +23,7 @@ export function loadDocument(storage: Storage): { doc: ResumeDocument; problem?:
     } catch {
       // The original stays in place until the first edit; nothing more we can do.
     }
-    return { doc: sampleDocument(), problem: `Your saved resume could not be read. A copy is kept in local storage as "${BACKUP_KEY}".` }
+    return { doc: sampleDocument(language), problem: 'unreadable' }
   }
 }
 

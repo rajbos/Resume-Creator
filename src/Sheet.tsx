@@ -5,7 +5,7 @@ import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { useApp } from './context'
 import { PlainText } from './fields'
 import { readPhoto } from './files'
-import { fonts, newSection, sectionLabels, type Column, type ResumeDocument, type SectionType } from './model'
+import { fonts, newSection, sectionTypes, type Column, type ResumeDocument } from './model'
 import { SectionBlock } from './SectionBlock'
 import { usePagination } from './usePagination'
 
@@ -28,8 +28,8 @@ function moveSection(doc: ResumeDocument, id: string, column: Column, beforeId?:
   doc.sections.splice(to < 0 ? doc.sections.length : to, 0, section)
 }
 
-export function Sheet({ doc, onError }: { doc: ResumeDocument; onError: (message: string) => void }) {
-  const { update, zoom } = useApp()
+export function Sheet({ doc, onPhotoError }: { doc: ResumeDocument; onPhotoError: () => void }) {
+  const { update, t, zoom } = useApp()
   const sheet = useRef<HTMLDivElement>(null)
   const pages = usePagination(sheet, doc)
   const sensors = useSensors(
@@ -57,7 +57,7 @@ export function Sheet({ doc, onError }: { doc: ResumeDocument; onError: (message
     const sections = inColumn(name)
     return (
       <ColumnArea name={name} ids={sections.map((s) => s.id)}>
-        {name === 'side' && <Header doc={doc} onError={onError} />}
+        {name === 'side' && <Header doc={doc} onPhotoError={onPhotoError} />}
         {sections.map((section, i) => (
           <SectionBlock
             key={section.id}
@@ -91,7 +91,7 @@ export function Sheet({ doc, onError }: { doc: ResumeDocument; onError: (message
         {column('main')}
       </DndContext>
       {Array.from({ length: pages - 1 }, (_, i) => (
-        <div key={i} className="page-edge" style={{ top: `${(i + 1) * 297}mm` }}><span>Page {i + 2}</span></div>
+        <div key={i} className="page-edge" style={{ top: `${(i + 1) * 297}mm` }}><span>{t.page(i + 2)}</span></div>
       ))}
     </div>
   )
@@ -106,24 +106,24 @@ function ColumnArea({ name, ids, children }: { name: Column; ids: string[]; chil
   )
 }
 
-function Header({ doc, onError }: { doc: ResumeDocument; onError: (message: string) => void }) {
-  const { update } = useApp()
+function Header({ doc, onPhotoError }: { doc: ResumeDocument; onPhotoError: () => void }) {
+  const { update, t } = useApp()
   const { name, headline, photo } = doc.header
   const input = useRef<HTMLInputElement>(null)
   const initials = name.split(/\s+/).filter(Boolean).map((w) => [...w][0]).slice(0, 2).join('').toUpperCase()
   return (
     <header className="unit head" data-unit>
       <div className="head-band">
-        <h1><PlainText value={name} label="Name" placeholder="Your name" onChange={(v) => update((d) => { d.header.name = v }, 'name')} /></h1>
-        <PlainText className="headline" value={headline} label="Headline" placeholder="Headline (optional)" onChange={(v) => update((d) => { d.header.headline = v }, 'headline')} />
+        <h1><PlainText value={name} label={t.name} placeholder={t.namePlaceholder} onChange={(v) => update((d) => { d.header.name = v }, 'name')} /></h1>
+        <PlainText className="headline" value={headline} label={t.headline} placeholder={t.headlinePlaceholder} onChange={(v) => update((d) => { d.header.headline = v }, 'headline')} />
       </div>
       <div className="photo">
-        <button type="button" className="photo-button" aria-label={photo ? 'Change photo' : 'Add photo'} onClick={() => input.current?.click()}>
+        <button type="button" className="photo-button" aria-label={photo ? t.changePhoto : t.addPhoto} onClick={() => input.current?.click()}>
           {photo ? <img src={photo} alt="" /> : <span className="initials">{initials}</span>}
           <span className="photo-hint"><Camera size={20} /></span>
         </button>
         {photo && (
-          <button type="button" className="photo-remove" aria-label="Remove photo" title="Remove photo" onClick={() => update((d) => { d.header.photo = null })}>
+          <button type="button" className="photo-remove" aria-label={t.removePhoto} title={t.removePhoto} onClick={() => update((d) => { d.header.photo = null })}>
             <Trash2 size={14} />
           </button>
         )}
@@ -141,7 +141,7 @@ function Header({ doc, onError }: { doc: ResumeDocument; onError: (message: stri
               const data = await readPhoto(file)
               update((d) => { d.header.photo = data })
             } catch {
-              onError('That image could not be read. Try a JPG or PNG.')
+              onPhotoError()
             }
           }}
         />
@@ -151,14 +151,14 @@ function Header({ doc, onError }: { doc: ResumeDocument; onError: (message: stri
 }
 
 function AddBlock({ column }: { column: Column }) {
-  const { update } = useApp()
+  const { update, t } = useApp()
   const [open, setOpen] = useState(false)
   return (
     <div className="add-block" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><Plus size={14} /> Add block</button>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><Plus size={14} /> {t.addBlock}</button>
       {open && (
         <div className="add-menu">
-          {(Object.keys(sectionLabels) as SectionType[]).map((type) => (
+          {sectionTypes.map((type) => (
             <button
               key={type}
               type="button"
@@ -167,7 +167,7 @@ function AddBlock({ column }: { column: Column }) {
                 setOpen(false)
               }}
             >
-              {sectionLabels[type]}
+              {t.sections[type]}
             </button>
           ))}
         </div>
